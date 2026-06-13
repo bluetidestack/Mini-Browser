@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Browser</title>
+<link rel="icon" href="https://i.imgur.com/ANyuJY3.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Miranda Sans:ital,wght@0,100..900;1,100..900&display=swap");
+/* Miranda Sans */
+@import url('https://fonts.googleapis.com/css2?family=Miranda+Sans:ital,wght@0,400..700;1,400..700&display=swap');
+/* miranda sans */
+
+:root {
+  --bg: #f1f3f4;
+  --tabbar: #e8eaed;
+  --tab: #e8eaed;
+  --tab-hover: #dde1e6;
+  --tab-active: #ffffff;
+  --border: #d0d4d9;
+  --toolbar: #ffffff;
+  --url: #f1f3f4;
+  --url-focus: #ffffff;
+  --bookmark: #ffffff;
+  --text: #202124;
+  --menu: #ffffff;
+  --hover: #e8eaed;
+}
+
+.dark {
+  /* --bg: url('https://i.imgur.com/ZFjKhM4.jpeg'); */
+  --tabbar: #2b2c2f;
+  --tab: #2b2c2f;
+  --tab-hover: #34363a;
+  --tab-active: #303134;
+  --border: #3c4043;
+  --toolbar: #303134;
+  --url: #202124;
+  --url-focus: #202124;
+  --bookmark: #303134;
+  --text: #e8eaed;
+  --menu: #303134;
+  --hover: #3c4043;
+}
+
+* {
+  font-family: "Miranda Sans", sans-serif;
+  color: var(--text);
+  user-select: none;
+  cursor: url(https://i.imgur.com/QQzdj3E.png), default!important;
+}
+
+body {
+  margin: 0;
+  font-family: "Miranda Sans";
+  /* background-image: url('https://i.imgur.com/ZFjKhM4.jpeg'); */
+  background-size: cover;     
+    background-position: center; 
+    background-repeat: no-repeat;
+    min-height: 50vh; 
+    height: 80vh;
+}
+
+#tabs {
+  display: flex;
+  background: var(--tabbar);
+  padding: 6px 6px 0 6px;
+  align-items: end;
+  /* border-bottom: 1px solid var(--border); uncommentate if line separating tabs and control bar needed */ 
+}
+
+.tab {
+  background: var(--tab);
+  padding: 8px 16px;
+  margin-right: 4px;
+  margin-bottom: 3px;
+  border-radius: 12px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  display: flex;
+  align-items: center;
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+  gap: 8px;
+  border-bottom: none;
+  transition: 0.18s;
+  border: 2px solid var(--border);
+}
+
+.tab:hover {
+  background: var(--tab-hover);
+}
+
+.tab.active {
+  background: var(--tab-active);
+  border: 2px solid #2ecc71;
+}
+
+.tab img {
+  width: 16px;
+  height: 16px;
+}
+
+.close, .close i {
+  margin-left: 6px;
+  color: #888;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  background: transparent;
+  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  vertical-align: center;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  transition: 0.15s all ease;
+}
+
+.close:hover svg, .close i {
+  transition: 0.15s all ease; /* wtf am i doing */
+}
+
+.close:hover i, 
+.close:hover svg {
+    color: #de5959 !important;
+    fill: #ef3636 !important; 
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+}
+
+
+#newTabBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: var(--tab);
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  font-size: 18px;
+  margin: 0 6px;
+  transition: 0.2s all ease;
+  margin-bottom: 8px;
+}
+
+#newTabBtn:hover {
+  background: var(--tab-hover);
+  color: #2ecc71;
+}
+
+#toolbar {
+  display: flex;
+  padding: 6px 10px;
+  background: var(--toolbar);
+  gap: 8px;
+  align-items: center;
+}
+
+.navbtn {
+  border: none;
+  background: none;
+  font-size: 15px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  transition: 0.2s all ease;
+  --ionicon-stroke-width: 50px;
+}
+
+.navbtn:hover {
+  background: var(--hover);
+  color: #2ecc71;
+}
+
+#urlWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--url);
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  padding: 0 8px;
+  transition: 0.2s all ease;
+}
+
+#urlWrap:focus-within {
+  background: var(--url-focus);
+  border: 1px solid #2ecc71;
+  box-shadow: 0 0 0 1px #2ecc71;
+}
+
+#url {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text);
+  cursor: url(https://i.imgur.com/8Uqx8ZT.png), default!important;
+  transition: 0.2s all ease;
+}
+
+#url:focus {
+  outline: none;
+}
+
+#star {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  font-size: 17px;
+}
+
+#star:hover {
+  background: var(--hover);
+}
+
+#menuBtn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  font-size: 18px;
+}
+
+#menuBtn:hover {
+  background: var(--hover);
+}
+
+#menu {
+  position: absolute;
+  right: 10px;
+  top: 78px;
+  background: var(--menu);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  display: none;
+  flex-direction: column;
+  min-width: 160px;
+  z-index: 5;
+}
+
+.menuItem {
+  padding: 10px 14px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  font-size: 14px;
+}
+
+.menuItem:hover {
+  background: var(--hover);
+}
+
+#bookmarkBar {
+  background: var(--toolbar);
+  padding: 4px 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.barBookmark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  font-size: 13px;
+  transition: 0.15s;
+}
+
+.barBookmark:hover {
+  background: var(--hover);
+}
+
+.barBookmark img {
+  width: 14px;
+  height: 14px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+
+.bookmark {
+    position: relative; 
+    cursor: pointer;
+}
+
+.custom-tooltip {
+    visibility: hidden;
+    background-color: #2c2c2c; 
+    color: #fff;
+    text-align: center;
+    border: 1px solid #555; 
+    border-radius: 6px;
+    padding: 5px 10px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.custom-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%; 
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #555 transparent transparent transparent;
+}
+
+.bookmark:hover .custom-tooltip {
+    visibility: visible;
+    opacity: 1;
+    border-radius: 8px;
+}
+
+
+#content {
+  position: relative;
+  height: calc(100vh - 123px);
+  background: var(--toolbar);
+  overflow: hidden;
+}
+
+.tabView {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.tabView.active {
+  display: block;
+  animation: fade 0.12s;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#viewer {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+#newtab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 60px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bg-url-wrapper {
+  background-image: url('https://i.imgur.com/ZFjKhM4.jpeg');
+    background-size: cover;     
+    background-position: center; 
+    background-repeat: no-repeat;
+    height: 100vh;
+}
+
+.new-tab-bg {
+  background-image: url('https://i.imgur.com/ZFjKhM4.jpeg');
+    background-size: cover;     
+    background-position: center; 
+    background-repeat: no-repeat;
+    height: 80vh;
+    overflow: hidden;
+    overflow: none;
+}
+
+#newtabTop {
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  overflow: hidden;
+}
+
+#newtabTop button {
+  border: none;
+   background: rgba(79, 79, 79, 0.533); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); 
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+  transition: 0.2s all ease;
+}
+
+#newtabTop button:hover {
+  color: #2ecc71;
+}
+
+#search {
+  width: 420px;
+  padding: 12px;
+  border-radius: 25px;
+  border: 2px solid rgba(114, 114, 114, 0.2); ;
+   background: rgba(79, 79, 79, 0.2); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); 
+  color: var(--text);
+  cursor: url(https://i.imgur.com/8Uqx8ZT.png), default!important;
+  transition: 0.2s all ease;
+}
+
+#search::placeholder {
+  color: white;
+}
+
+.bookmarks {
+  margin-top: 30px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 700px;
+}
+
+.bookmark {
+  background: rgba(114, 114, 114, 0.2); 
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); 
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.1); 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer !important;
+  transition: 0.15s;
+}
+
+
+.bookmark:hover {
+  transform: translateY(-2px);
+  border: 2px solid #2ecc71;
+}
+
+.bookmark:active {
+  transform: translateY(2px);
+}
+
+.bookmark img {
+  width: 30px;
+  height: 30px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+
+#settingsPage {
+  padding: 40px;
+  max-width: 700px;
+  margin: auto;
+}
+
+.settingRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.toggle {
+  width: 42px;
+  height: 22px;
+  background: #dadce0;
+  border-radius: 20px;
+  position: relative;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+
+.toggle::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: 0.2s all;
+}
+
+.toggle.on {
+  background: #2ecc71;
+}
+
+.toggle.on::after {
+  left: 22px;
+}
+
+#errorPage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+#errorTitle {
+  color: #d93025;
+  font-size: 42px;
+  margin-top: 10px;
+}
+
+#errorSmall {
+  font-size: 13px;
+  color: #aaa;
+  margin-top: 6px;
+  max-width: 420px;
+}
+
+#errorHelp {
+  margin-top: 30px;
+  font-size: 14px;
+  color: #999;
+}
+
+#loadingWrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #aaa;
+}
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  border: 4px solid #555;
+  border-top: 4px solid #2ecc71;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: auto;
+  margin-bottom: 10px;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#failOverlay {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--menu);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  display: none;
+}
+
+#failOverlay button {
+  margin-left: 10px;
+  border: none;
+  border: 2px solid #d93025;
+  background: transparent;
+  color: red;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+
+#failOverlay button:hover {
+    background: #d93025;
+    color: white;
+}
+
+.search-url-bar:focus-within {
+  background: var(--url-focus);
+  border: 2px solid #2ecc71;
+  box-shadow: 0 0 0 1px #2ecc71;
+}
+
+.tabView{
+overflow:auto;
+}
+
+#settingsPage{
+min-height:100%;
+box-sizing:border-box;
+padding-bottom:60px;
+}
+
+.loadingStatus{
+margin-top:18px;
+font-size:14px;
+opacity:.85;
+}
+
+.loadingshit{
+margin-top:8px;
+font-size:12px;
+opacity:.55;
+font-style:italic;
+}
+
+#securityIcon{
+
+font-size:18px;
+
+margin-right:6px;
+
+color:#666;
+
+display:flex;
+
+align-items:center;
+
+}
+body.dark #securityIcon{
+color:#aaa;
+}
+
+.tabcloak-button {
+  margin-left: 10px;
+  border: none;
+  background: transparent;
+  color: #2ecc71;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+
+.tabcloak-button:hover {
+    background: #2ecc71;
+    color: white;
+}
+
+.favicon {
+     padding: 0px 0px;
+     margin: 5px;
+     border: none;
+     cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+     display: inline-flex;
+     align-items: center;
+     background-color: #3c3c3c; 
+     border-radius: 10px;
+     outline: none;
+     }
+    
+     .favicon img {
+     width: 30px;
+     height: 30px;
+     outline: none;
+     background: none;
+     padding: 7px 8px;
+     border: 2px solid #fff;
+     border-radius: 10px;  
+     transition: border 0.2s, transform 0.3s;
+       cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+
+     }
+    
+     .favicon img:hover {
+     transform: scale(1.05);
+     border: 2px solid #2ecc71;
+     }
+    
+     .favicon img:active {
+     transform: scale(0.95);
+     border: 2px solid #2ecc71;
+     }
+
+     ion-icon {
+        cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+     }
+
+     .fa-solid {
+        cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+          /* -webkit-text-stroke: 1px currentColor;  */
+
+     }
+     .fa-gamepad,.fa-star, {
+          cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+     }
+     .fa-star, .fa-star:hover, .fa-gamepad, .fa-gamepad:hover {
+        cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+     }
+
+.global-ripple {
+  position: absolute;
+  width: 15px;           
+  height: 15px;
+  border: 2px solid #2ecc71; 
+  background: transparent;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  animation: ripple-effect 0.3s ease-out; 
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@keyframes ripple-effect {
+  to {
+    transform: translate(-50%, -50%) scale(3); 
+    opacity: 0;
+  }
+}
+
+.panicinput {
+    margin-right: 5px;
+    font-size: 15px;
+    width: 50%;
+    height: 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    text-align: center;
+    background-color: #1a2023;
+    color: #fff;
+    transition: 0.25s all ease;
+    border: 2px solid #1a2023;
+    outline: none;
+    cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}    
+
+.panicinput:hover {
+border: 2px solid #2ecc71;
+}
+
+.panicinput:focus { 
+  border: 2px solid #2ecc71; 
+}
+
+#searchbar::placeholder {
+  color: #2ecc71;
+  opacity: 1;
+}
+
+.panicbutton {
+    display: inline-block;
+    margin-top: 10px;
+    margin-left: 2px;
+    margin-right: 2px;
+    padding: 10px 20px;
+    background-color: #1a2023;
+    color: white;
+    border: 2px solid #1a2023;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+    cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;
+}
+.panicbutton:hover {
+    color: #2ecc71;
+    border: 2px solid #2ecc71;
+}
+
+.panicbutton:active {
+    background-color: #151a1d;
+    color: #549ea0;
+    border: 2px solid #159e43;
+}
+
+greenspan {
+  color: #2ecc71;
+}
+</style>
+</head>
+<body>
+<div id="tabs"></div>
+<div id="toolbar">
+  <button class="navbtn" onclick="goBack()">
+    <ion-icon name="arrow-back-outline"></ion-icon>
+  </button>
+  <button class="navbtn" onclick="goForward()">
+    <ion-icon name="arrow-forward-outline"></ion-icon>
+  </button>
+  <button class="navbtn" onclick="refreshTab()">
+    <ion-icon name="reload-outline"></ion-icon>
+  </button>
+  <div id="urlWrap">
+      <ion-icon id="securityIcon" name="globe-outline"></ion-icon>
+    <input id="url" value="mini://newtab" onclick="this.select()" onkeydown="if(event.key==='Enter') go()">
+    <button id="star" onclick="toggleBookmark()"><i class="fa-regular fa-star"></i></button>
+  </div>
+  <button id="menuBtn" onclick="toggleMenu()">⋮</button>
+</div>
+<div id="menu">
+  <div class="menuItem" onclick="openInternal('settings')">
+    <ion-icon name="settings-outline"></ion-icon> Settings
+  </div>
+  <div class="menuItem" onclick="openInternal('history')">
+    <ion-icon name="time-outline"></ion-icon> History
+  </div>
+  <div class="menuItem" onclick="openInternal('games')">
+    <i class="fa-solid fa-gamepad" style="cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;"></i> Games
+    </div>
+</div>
+<div id="bookmarkBar"></div>
+<div id="content"></div>
+<script>
+let tabs = [];
+let active = -1;
+let loadTimer = null;
+
+let settings=JSON.parse(localStorage.getItem("settings")||
+"{\"animations\":true,\"bar\":true,\"compact\":false,\"dark\":true,\"cloakPreset\":\"default\",\"panicKey\":\"]\",\"panicURL\":\"https://classroom.google.com\"}"); // setting defaults
+
+function saveSettings() {
+    localStorage.setItem("settings", JSON.stringify(settings))
+}
+
+/* ===== HISTORY SYSTEM ===== */
+
+function historyData() {
+    return JSON.parse(localStorage.getItem("history") || "[]")
+}
+
+function addHistory(url) {
+
+    if (!url) return;
+    if (url === "newtab") return;
+    if (url === "settings") return;
+    if (url.startsWith("mini://")) return;
+
+    let h = historyData();
+
+    h.unshift({
+        url: url,
+        time: Date.now()
+    });
+
+    if (h.length > 250) h.length = 250;
+
+    localStorage.setItem("history", JSON.stringify(h));
+
+}
+
+function renderHistory(view) {
+
+    let h = historyData();
+
+    view.innerHTML = `
+<div id='settingsPage'>
+
+<h1>History</h1>
+
+<div class='settingRow'>
+<div>Clear history</div>
+
+<div style="cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important; color:#d93025"
+onclick="clearHistory()">
+Clear
+<i class="fa-solid fa-trash" style="margin-left: 5px; color: #d93025;"></i>
+
+</div>
+
+</div>
+
+<div id='historyList'></div>
+
+</div>
+
+`;
+
+    let list = view.querySelector("#historyList");
+
+    h.forEach(item => {
+
+        let row = document.createElement("div");
+
+        row.className = "settingRow";
+
+        row.style.cursor = "pointer";
+
+        row.innerHTML = `
+<div style="display:flex;gap:10px;align-items:center">
+
+<img src="${faviconURL(item.url)}" width="16">
+
+${item.url.replace("https://","")}
+
+</div>
+
+<div style="font-size:12px;color:#888">
+
+${new Date(item.time).toLocaleDateString()}
+
+</div>
+`;
+
+        row.onclick = () => {
+            document.getElementById("url").value = item.url;
+            go();
+        };
+
+        list.appendChild(row);
+
+    });
+
+}
+
+function clearHistory() {
+
+    localStorage.removeItem("history");
+
+    renderHistory(tabs[active].view);
+
+}
+
+
+window.addEventListener("click", function(e) {
+  const ripple = document.createElement("div");
+  ripple.classList.add("global-ripple");
+  
+  ripple.style.left = `${e.pageX}px`;
+  ripple.style.top = `${e.pageY}px`;
+
+  document.body.appendChild(ripple);
+
+  // Match the 0.4s CSS animation
+  setTimeout(() => {
+    ripple.remove();
+  }, 400);
+});
+
+function toggleSetting(key, el) {
+
+    settings[key] = !settings[key];
+
+    el.classList.toggle("on");
+
+    if (key === "dark") {
+        document.body.classList.toggle("dark");
+    }
+
+    saveSettings();
+
+    applySettings();
+
+}
+
+function applySettings() {
+
+    document.getElementById("bookmarkBar").style.display =
+        settings.bar ? "flex" : "none";
+
+    document.querySelectorAll('.tab').forEach(t => {
+        t.style.padding = settings.compact ? "4px 8px" : "8px 16px"
+    });
+
+    if (settings.dark) {
+        document.body.classList.add("dark");
+    } else {
+        document.body.classList.remove("dark");
+    }
+
+}
+
+function toggleMenu() {
+    let m = document.getElementById("menu");
+    m.style.display = m.style.display === "flex" ? "none" : "flex";
+}
+
+function openInternal(page) {
+
+    document.getElementById("menu").style.display = "none";
+
+    newTab(page);
+
+}
+
+function faviconURL(url){
+
+return "https://www.google.com/s2/favicons?domain="+url+"&sz=64";
+
+}
+
+function normalizeURL(u) {
+
+    if (u.startsWith("mini://"))
+        return u.replace("mini://", "");
+
+    if (u === "mini://newtab")
+        return "newtab";
+
+    if (u === "mini://games")
+        return "games";
+
+    if (!u.startsWith("http")) {
+
+        if (u.includes("."))
+            u = "https://" + u;
+
+        else u = "https://www.google.com/search?q=" + encodeURIComponent(u) + "&sca_esv=446c661570ceeb01&igu=1";
+
+    }
+
+    return u;
+
+}
+
+function displayURL(u) {
+
+    if (u === "newtab")
+        return "mini://newtab";
+
+    if (u === "settings")
+        return "mini://settings";
+
+    if (u === "history")
+        return "mini://history";
+
+    if (u === "games")
+        return "mini://games";
+
+    return u;
+
+}
+
+function bookmarks() {
+    return JSON.parse(localStorage.getItem("bookmarks") || "[]")
+}
+
+function saveBookmarks(b) {
+    localStorage.setItem("bookmarks", JSON.stringify(b))
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.ctrlKey && event.key.toLowerCase() === 'y') {
+        event.preventDefault();
+        newTab(url = "newtab");
+    }
+});
+
+
+function newTab(url = "newtab") {
+
+    let view = document.createElement("div");
+
+    view.className = "tabView";
+
+    document.getElementById("content").appendChild(view);
+
+    tabs.push({
+
+        history: [url],
+        index: 0,
+        title: "New Tab",
+        icon: "",
+        view: view,
+        loading: false
+
+    });
+
+    active = tabs.length - 1;
+
+    renderTabs();
+
+    load();
+
+}
+
+function renderTabs() {
+
+    let t = document.getElementById("tabs");
+
+    t.innerHTML = "";
+
+    tabs.forEach((tab, i) => {
+
+        let d = document.createElement("div");
+
+        d.className = "tab" + (i === active ? " active" : "");
+
+        let img = document.createElement("img");
+
+        img.src = tab.loading ?
+            "data:image/svg+xml,<svg xmlns='http://w3.org' width='16' height='16'><circle cx='8' cy='8' r='6' stroke='%231a73e8' stroke-width='2' fill='none' stroke-dasharray='20'><animateTransform attributeName='transform' type='rotate' from='0 8 8' to='360 8 8' dur='1s' repeatCount='indefinite'/></circle></svg>" :
+            (tab.icon || faviconURL("example.com"));
+
+        let title = document.createElement("div");
+
+        title.textContent = tab.title || "Tab";
+
+        let x = document.createElement("span");
+
+        x.className = "close";
+        x.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+
+        x.onclick = (e) => {
+
+            e.stopPropagation();
+
+            tab.view.remove();
+
+            tabs.splice(i, 1);
+
+            if (tabs.length === 0) {
+                newTab();
+                return
+            }
+
+            if (active >= tabs.length)
+                active = tabs.length - 1;
+
+            renderTabs();
+
+            switchTab();
+
+        };
+
+        d.onclick = () => {
+            active = i;
+            renderTabs();
+            switchTab()
+        };
+
+        d.appendChild(img);
+        d.appendChild(title);
+        d.appendChild(x);
+
+        t.appendChild(d);
+
+    });
+
+    let plus = document.createElement("button");
+
+    plus.id = "newTabBtn";
+
+    plus.innerHTML = '<i class="fa-solid fa-plus"></i>';
+
+    plus.onclick = () => newTab();
+
+    t.appendChild(plus);
+
+    applySettings();
+
+    if (window.FontAwesome) FontAwesome.dom.i2svg();
+}
+
+
+function switchTab() {
+
+    tabs.forEach((t, i) => {
+
+        t.view.classList.remove("active");
+
+        if (i === active)
+            t.view.classList.add("active");
+
+    });
+
+    let tab = tabs[active];
+
+    document.getElementById("url").value =
+        displayURL(tab.history[tab.index]);
+
+    updateStar();
+
+}
+
+function go() {
+
+    let tab = tabs[active];
+
+    let input = document.getElementById("url").value.trim();
+
+    let u = normalizeURL(input);
+
+    tab.history = tab.history.slice(0, tab.index + 1);
+
+    tab.history.push(u);
+
+    tab.index++;
+
+    tab.title = input.substring(0, 18);
+
+    tab.icon = faviconURL(u);
+
+    renderTabs();
+
+    load();
+
+}
+
+function renderSettings(view) {
+    view.innerHTML = `
+      <div id='settingsPage'>
+        <h1>Settings</h1>
+        <div class='settingRow'>
+          <div><ion-icon name="move-outline" style="color: #2ecc71"></ion-icon> Tab animations</div>
+          <div class='toggle ${settings.animations?"on":""}' onclick="toggleSetting('animations',this)"></div>
+        </div>
+        <div class='settingRow'>
+          <div><i class="fa-solid fa-bookmark" style="color: #2ecc71"></i> Show bookmark bar</div>
+          <div class='toggle ${settings.bar?"on":""}' onclick="toggleSetting('bar',this)"></div>
+        </div>
+        <div class='settingRow'>
+          <div><i class="fa-solid fa-moon" style="color: #2ecc71"></i> Dark mode</div>
+          <div class='toggle ${settings.dark?"on":""}' onclick="toggleSetting('dark',this)"></div>
+        </div>
+        <div class='settingRow'>
+          <div><i class="fa-solid fa-compress" style="color: #2ecc71"></i> Compact tabs</div>
+          <div class='toggle ${settings.compact?"on":""}' onclick="toggleSetting('compact',this)"></div>
+        </div>
+        <div class='settingRow'>
+<div><i class="fa-solid fa-mask" style="margin-right:6px; color: #2ecc71"></i> Tab Cloak</div>
+</div>
+
+<div style="padding:10px 0;flex-direction:column;gap:6px"> <!--my butt -->
+
+<button class="favicon" onclick="setCloak('default')"><img src="https://i.imgur.com/ANyuJY3.png"></button>
+
+<button class="favicon" onclick="setCloak('drive')">
+<img src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png">
+</button>
+
+<button class="favicon" onclick="setCloak('classroom')">
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Google_Classroom_Logo.svg/960px-Google_Classroom_Logo.svg.png">
+</button>
+
+<button class="favicon" onclick="setCloak('docs')">
+<img src="https://ssl.gstatic.com/docs/doclist/images/mediatype/icon_1_document_x64.png">
+</button>
+
+<button class="favicon" onclick="setCloak('canvas')">
+<img src="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico">
+</button>
+
+</div>
+
+<div class='settingRow'>
+<div><ion-icon name="alert-circle-outline" style="color: #2ecc71"></ion-icon> Panic Key</div>
+
+<div>
+
+<input id="panicKeyInput" class="panicinput"
+value="${settings.panicKey}"
+style="width:60px">
+
+<button onclick="setPanicKey()" class="panicbutton">
+Set
+</button>
+
+</div>
+</div>
+
+<div class='settingRow'>
+
+<div><i class="fa-solid fa-link" style="color: #2ecc71"></i> Panic URL</div>
+
+<div>
+
+<input id="panicURLInput" class="panicinput"
+value="${settings.panicURL}"
+style="width:160px">
+
+<button onclick="setPanicURL()" class="panicbutton">
+Save
+</button>
+
+</div>
+
+</div>
+      </div>
+    `;
+}
+
+function errorPage(msg) {
+
+    tabs[active].view.innerHTML = `
+<div id='errorPage'>
+
+<div style='font-size:70px;'>
+<i class="fa-solid fa-triangle-exclamation" style="color: #D9544D"></i>
+</div>
+
+<div id='errorTitle'>
+Error: Failed to fetch
+</div>
+
+<div id='errorSmall'>
+${msg}
+</div>
+
+<div id='errorHelp'>
+Check the site's URL is typed correctly, or your school Wi-Fi may be blocking the site<br> or your district has blocked this site personally. If they have, there is no fix if there aren't alternative links. <br><br> Try again later and/or when you're off school Wi-Fi, otherwise try finding an alternative link to what you're trying to open. <br>For example, eaglercraft.ru instead of eaglercraft.com, they both lead to the same thing. 
+</div>
+
+</div>`;
+}
+
+function load() {
+
+    clearTimeout(loadTimer);
+
+    let tab = tabs[active];
+
+    tab.loading = true;
+
+    renderTabs();
+
+    let view = tab.view;
+
+    view.innerHTML = "";
+
+    let urlv = tab.history[tab.index];
+
+    if (urlv === "newtab") {
+
+        tab.loading = false;
+
+        renderTabs();
+
+        view.innerHTML = 
+        `
+        <div class="new-tab-bg">
+        <div id='newtabTop'>
+        <button onclick="openInternal('settings')">
+        <i class="fa-solid fa-gears"></i>
+        Settings
+        </button>
+        </div>
+
+        <div id='newtab'>
+
+        <h1><greenspan>Mini</greenspan> Browser</h1>
+        <input id='search'
+        class="search-url-bar"
+        style="outline: none;"
+        placeholder='Search Google or enter URL'>
+
+        <div class='bookmarks'></div>
+
+        </div>
+        </div>
+        `;
+
+        view.querySelector("#search").onkeydown = (e) => {
+
+            if (e.key === "Enter") {
+
+                document.getElementById("url").value =
+                    e.target.value;
+
+                go();
+
+            }
+
+        };
+
+        showBookmarks(view);
+
+        switchTab();
+        updateSecurityIcon("mini://");
+
+        return;
+
+    }
+
+    if (urlv === "settings") {
+
+        tab.loading = false;
+
+        tab.title = "Settings";
+
+        renderTabs();
+
+        renderSettings(view);
+
+        switchTab();
+
+        return;
+
+    }
+
+    if (urlv === "history") {
+
+        tab.loading = false;
+
+        tab.title = "History";
+
+        renderTabs();
+
+        renderHistory(view);
+
+        switchTab();
+
+        return;
+
+    }
+
+    if (urlv === "games") {
+
+    tab.loading = false;
+
+    tab.title = "Games";
+
+    tab.icon = "https://em-content.zobj.net/source/microsoft/319/video-game_1f3ae.png";
+
+    renderTabs();
+
+    view.innerHTML = `
+    <object 
+    data="https://bluetidestack.github.io/allassets/fixedgnmath.html" 
+    style="width:100%;height:100%;border:none">
+    </object>
+    `;
+
+    switchTab();
+
+    return;
+
+}
+
+    let loading = document.createElement("div");
+
+    loading.id = "loadingWrap";
+
+    loading.innerHTML = `
+    <div class="spinner"></div>
+
+    <div class="loadingStatus" id="loadingStatus">
+    Connecting...
+    </div>
+
+    <div class="loadingshit" id="loadingshit">
+    guys wait up!!
+    </div>
+    `;
+
+const shitSpeed=200; 
+
+ const statusMessages=[
+"Connecting...",
+"Loading site assets...",
+"Rendering page...",
+"Finalizing...",
+
+];
+
+const shitMessages=[
+"see, im creating gas",
+"wake up wake up come on",
+"wtf",
+"shitting",
+];
+
+let statusIndex=-1;
+let shitIndex=-1;
+
+let statusTimer=setInterval(()=>{
+
+statusIndex=(statusIndex+1)%statusMessages.length;
+
+document.getElementById("loadingStatus").textContent=
+statusMessages[statusIndex];
+
+},950);
+
+let shitTimer=setInterval(()=>{
+
+if(shitIndex<shitMessages.length-1){
+
+shitIndex++;
+
+document.getElementById("loadingShit").textContent=
+shitMessages[shitIndex];
+
+}else{
+
+clearInterval(shitTimer);
+
+}
+
+},shitSpeed);
+
+    view.appendChild(loading);
+
+    let obj = document.createElement("object");
+
+    obj.data = urlv;
+
+    obj.id = "viewer";
+
+    obj.onload = () => {
+
+        tab.loading = false;
+
+        tab.icon = faviconURL(urlv);
+        // tab.icon.style.cursor = "cursor: url(https://i.imgur.com/wsaCp0S.png), pointer!important;";
+        // unesecscscsary ^ fuck i cant spell
+
+        addHistory(urlv);
+
+        renderTabs();
+
+        loading.remove();
+
+        let overlay = view.querySelector("#failOverlay");
+
+        if (overlay)
+            clearInterval(statusTimer);
+            clearInterval(shitTimer);
+            overlay.style.display = "none";
+
+    };
+
+    view.appendChild(obj);
+
+    let fail = document.createElement("div");
+
+    fail.id = "failOverlay";
+
+    fail.innerHTML =
+        "Having trouble loading? <button onclick='forceError()'>Show error</button>";
+
+    view.appendChild(fail);
+
+    loadTimer = setTimeout(() => {
+
+        if (view.contains(loading)) {
+
+            tab.loading = false;
+
+            renderTabs();
+
+            loading.remove();
+
+            fail.style.display = "block";
+
+        }
+
+    }, 6000);
+
+    switchTab();
+
+    updateSecurityIcon(urlv);
+
+}
+
+function forceError() {
+    errorPage("")
+}
+
+function goBack() {
+
+    let t = tabs[active];
+
+    if (t.index > 0) {
+
+        t.index--;
+
+        load();
+
+    }
+
+}
+
+function goForward() {
+
+    let t = tabs[active];
+
+    if (t.index < t.history.length - 1) {
+
+        t.index++;
+
+        load();
+
+    }
+
+}
+
+function refreshTab() {
+    load()
+}
+
+function toggleBookmark() {
+
+    let urlv = tabs[active].history[tabs[active].index];
+
+    if (urlv === "newtab" || urlv === "settings") return;
+
+    let b = bookmarks();
+
+    if (b.includes(urlv))
+        b = b.filter(x => x !== urlv);
+    else
+        b.push(urlv);
+
+    saveBookmarks(b);
+
+    renderBookmarkBar();
+
+    updateStar();
+
+}
+
+function updateStar() {
+
+    let b = bookmarks();
+
+    let urlv = tabs[active].history[tabs[active].index];
+
+    document.getElementById("star").innerHTML = 
+    b.includes(urlv) ? '<i class="fa-solid fa-star" style="color: #2ecc71"></i>' : '<i class="fa-regular fa-star"></i>';
+
+
+}
+
+function renderBookmarkBar() {
+
+    let bar = document.getElementById("bookmarkBar");
+
+    let b = bookmarks();
+
+    bar.innerHTML = "";
+
+    b.forEach(urlv => {
+
+        let d = document.createElement("div");
+
+        d.className = "barBookmark";
+
+        let img = document.createElement("img");
+
+        img.src = faviconURL(urlv);
+
+        let text = document.createElement("div");
+
+        text.textContent =
+            urlv.replace("https://", "");
+
+        d.appendChild(img);
+        d.appendChild(text);
+
+        d.onclick = () => {
+
+            document.getElementById("url").value = urlv;
+
+            go();
+
+        };
+
+        bar.appendChild(d);
+
+    });
+
+}
+
+function showBookmarks(view) {
+
+    let b = view.querySelector(".bookmarks");
+
+    if (!b) return;
+
+    b.innerHTML = "";
+
+    let defaults = [
+    {
+        title: "Games",
+        url: "mini://games",
+        icon: '<i class="fas fa-gamepad" style="color: #2ecc71"></i>'
+    },
+      
+    { 
+      title: "Youtube", 
+      url: "https://wea-f.github.io/Norepted",
+      icon: "https://iconape.com/wp-content/png_logo_vector/youtube-minimal-icon.png",
+    },
+];
+
+
+defaults.forEach(item => {
+    let d = document.createElement("div");
+    d.className = "bookmark";
+
+    let tooltip = document.createElement("span");
+    tooltip.className = "custom-tooltip";
+    tooltip.innerText = item.title;
+    d.appendChild(tooltip);
+
+    let icon = document.createElement("div");
+    icon.style.fontSize = "28px";
+    icon.style.display = "flex";
+    icon.style.alignItems = "center";
+    icon.style.justifyContent = "center";
+
+    if (item.icon.startsWith("http")) {
+        icon.innerHTML = `<img src="${item.icon}" style="width: 28px; height: 28px; border-radius: 4px;">`;
+    } else {
+        icon.innerHTML = item.icon; 
+    }
+
+    d.appendChild(icon);
+
+    d.onclick = () => {
+        document.getElementById("url").value = item.url;
+        go();
+    };
+
+    b.appendChild(d);
+});
+
+    /* USER BOOKMARKS */
+
+    bookmarks().forEach(urlv => {
+
+        let d = document.createElement("div");
+
+        d.className = "bookmark";
+
+        let img = document.createElement("img");
+
+        img.src = faviconURL(urlv);
+
+        d.appendChild(img);
+
+        d.onclick = () => {
+
+            document.getElementById("url").value = urlv;
+
+            go();
+
+        };
+
+        b.appendChild(d);
+
+    });
+
+}
+
+
+const cloaks={
+
+default:{
+title:"Mini Browser",
+icon:"https://i.imgur.com/ANyuJY3.png"
+},
+
+drive:{
+title:"My Drive - Google Drive",
+icon:"https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png"
+},
+
+classroom:{
+title:"Classes",
+icon:"https://ssl.gstatic.com/classroom/favicon.png"
+},
+
+docs:{
+title:"Google Docs",
+icon:"https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico"
+},
+
+canvas:{
+title:"Dashboard",
+icon:"https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico"
+}
+
+};
+
+function applyCloak(){
+
+let c=cloaks[settings.cloakPreset];
+
+if(!c) return;
+
+document.title=c.title;
+
+let link=document.querySelector("link[rel='icon']");
+
+if(!link){
+
+link=document.createElement("link");
+
+link.rel="icon";
+
+document.head.appendChild(link);
+
+}
+
+link.href=c.icon;
+
+}
+
+document.addEventListener("keydown",e=>{
+
+if(e.key===settings.panicKey){
+
+window.location.href=settings.panicURL;
+
+}
+
+});
+
+function setPanicKey(){
+
+let key=document.getElementById("panicKeyInput").value.trim();
+
+if(!key) return;
+
+settings.panicKey=key;
+
+saveSettings();
+
+}
+
+
+function setPanicURL(){
+
+let url=document.getElementById("panicURLInput").value.trim();
+
+if(!url.startsWith("http")){
+
+url="https://"+url;
+
+}
+
+settings.panicURL=url;
+
+saveSettings();
+
+}
+
+function setCloak(preset){
+
+settings.cloakPreset=preset;
+
+saveSettings();
+
+applyCloak();
+
+}
+
+function updateSecurityIcon(url){
+
+let icon=document.getElementById("securityIcon");
+
+if(!icon) return;
+
+if(url.startsWith("https://")){
+
+icon.setAttribute("name","lock-closed");
+
+icon.style.color="#2ecc71";
+
+}
+else if(url.startsWith("http://")){
+
+icon.setAttribute("name","warning-outline");
+
+icon.style.color="#f39c12";
+
+}
+else if(url.startsWith("mini://")){
+  icon.setAttribute("name", "shield-checkmark-outline");
+  icon.style.color="#2ecc71";
+}
+else{
+
+icon.setAttribute("name","globe-outline");
+
+icon.style.color="#666";
+
+}
+
+}
+
+renderBookmarkBar();
+newTab();
+applyCloak();
+applySettings();
+</script>
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"94c79d4d951745d085049dd7f2bbd8f8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>   
+
+<script defer data-domain="html.cafe" src="https://milkymouse.com/js/script.js"></script>
+
+   
